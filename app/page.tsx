@@ -27,7 +27,7 @@ export default function HomePage() {
 
   // 🔴 අලුත් ප්‍රතිඵල මෙතැන මුලටම එකතු කර ඇත
   const resultsData = [
-    { id: 11, img: "/results6.jpeg", name: "විශිෂ්ට ප්‍රතිඵල", rank: "ජර්මානු කාර්මික අභ්‍යාස" },
+    { id: 11, img: "/results7.jpeg", name: "විශිෂ්ට ප්‍රතිඵල", rank: "ජර්මානු කාර්මික අභ්‍යාස" },
     { id: 9, img: "/results6.jpg", name: "විශිෂ්ට ප්‍රතිඵල", rank: "අධිකරණ ලිපිකරු" },
     { id: 10, img: "/results7.jpg", name: "විශිෂ්ට ප්‍රතිඵල", rank: "කළමණාකරණ" },
     { id: 8, img: "/openit.jpeg", name: "විශිෂ්ට ප්‍රතිඵල", rank: "තොරතුරු තාක්ෂණ" },
