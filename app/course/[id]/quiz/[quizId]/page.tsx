@@ -270,8 +270,10 @@ export default function StudentExamPage({ params }: PageProps) {
             <div className="space-y-6 md:space-y-8">
               {quiz.questions.map((q: any, qIdx: number) => (
                 <div key={qIdx} className="p-5 md:p-8 bg-white rounded-2xl border border-slate-200 shadow-sm">
-                  <h3 className="font-bold text-base md:text-lg mb-6 text-slate-800 leading-relaxed">
-                    <span className="text-blue-500 mr-2">{qIdx + 1}.</span> {q.questionText}
+                  {/* 🔴 ප්‍රශ්නයේ පේළි වෙන්වී පෙන්වීමට */}
+                  <h3 className="font-bold text-base md:text-lg mb-6 text-slate-800 leading-relaxed flex items-start gap-2">
+                    <span className="text-blue-500 flex-shrink-0">{qIdx + 1}.</span>
+                    <span className="whitespace-pre-wrap">{q.questionText}</span>
                   </h3>
                   
                   {q.imageUrl && (
@@ -317,12 +319,13 @@ export default function StudentExamPage({ params }: PageProps) {
                           key={oIdx} type="button" 
                           disabled={step === "results"}
                           onClick={() => handleSelectOption(qIdx, oIdx)}
-                          className={`w-full text-left p-3 md:p-4 rounded-xl border transition-all flex items-center gap-4 text-sm md:text-base ${optionStyle}`}
+                          className={`w-full text-left p-3 md:p-4 rounded-xl border transition-all flex items-start gap-4 text-sm md:text-base ${optionStyle}`}
                         >
-                          <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 transition-colors ${indicatorStyle}`}>
+                          <div className={`w-7 h-7 mt-0.5 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 transition-colors ${indicatorStyle}`}>
                             {indicator}
                           </div>
-                          {option}
+                          {/* 🔴 පිළිතුරු වලත් පේළි වෙන්වී පෙන්වීමට */}
+                          <span className="whitespace-pre-wrap leading-relaxed">{option}</span>
                         </button>
                       );
                     })}

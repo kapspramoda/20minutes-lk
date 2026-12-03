@@ -268,7 +268,15 @@ export default function AddQuizPage() {
 
                   <div className="mb-4">
                     <label className="block text-sm font-bold mb-2 text-blue-500">ප්‍රශ්නය {qIndex + 1}</label>
-                    <textarea required value={q.questionText} onChange={(e) => handleQuestionTextChange(qIndex, e.target.value)} rows={2} className={`w-full p-3 rounded-xl border outline-none resize-none ${inputBg}`} placeholder="ප්‍රශ්නය මෙහි ටයිප් කරන්න..."></textarea>
+                    {/* 🔴 පේළි වෙන් කිරීමට සහ අවශ්‍ය නම් පහළට ඇද ලොකු කිරීමට (resize-y) */}
+                    <textarea
+                      required
+                      value={q.questionText}
+                      onChange={(e) => handleQuestionTextChange(qIndex, e.target.value)}
+                      rows={3}
+                      className={`w-full p-3 rounded-xl border outline-none resize-y ${inputBg}`}
+                      placeholder="ප්‍රශ්නය මෙහි ටයිප් කරන්න... (පේළි වෙන් කිරීමට Enter ඔබන්න)"
+                    ></textarea>
                   </div>
                   
                   <div className="mb-6">
@@ -289,24 +297,27 @@ export default function AddQuizPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-0 md:pl-6 border-l-2 border-blue-200 dark:border-blue-900">
                     {q.options.map((opt, oIndex) => (
-                      <div key={oIndex} className="flex items-center gap-3">
+                      <div key={oIndex} className="flex items-start gap-3">
                         <input 
                           type="radio" 
                           name={`correct-${qIndex}`} 
                           checked={q.correctOptionIndex === oIndex}
                           onChange={() => handleCorrectOptionChange(qIndex, oIndex)}
-                          className="w-5 h-5 text-blue-600 cursor-pointer"
+                          className="w-5 h-5 mt-3 text-blue-600 cursor-pointer flex-shrink-0"
                           title="නිවැරදි පිළිතුර ලෙස ලකුණු කරන්න"
                         />
-                        <div className="flex-grow flex items-center relative">
-                          <span className={`absolute left-3 text-xs font-bold ${q.correctOptionIndex === oIndex ? 'text-green-500' : 'text-slate-400'}`}>
+                        {/* 🔴 පිළිතුරු සඳහාත් Enter ගසා පේළි වෙන් කළ හැකි textarea එක */}
+                        <div className="flex-grow flex items-start relative">
+                          <span className={`absolute left-3 top-3 text-xs font-bold ${q.correctOptionIndex === oIndex ? 'text-green-500' : 'text-slate-400'}`}>
                             {String.fromCharCode(65 + oIndex)}
                           </span>
-                          <input 
-                            type="text" required value={opt} 
+                          <textarea
+                            required
+                            rows={2}
+                            value={opt} 
                             onChange={(e) => handleOptionChange(qIndex, oIndex, e.target.value)} 
-                            className={`w-full p-2.5 pl-8 rounded-lg border text-sm outline-none ${q.correctOptionIndex === oIndex ? 'border-green-400 bg-green-50/10' : ''} ${inputBg}`} 
-                            placeholder="පිළිතුර..." 
+                            className={`w-full p-2.5 pl-8 rounded-lg border text-sm outline-none resize-y ${q.correctOptionIndex === oIndex ? 'border-green-400 bg-green-50/10' : ''} ${inputBg}`} 
+                            placeholder="පිළිතුර... (පේළි වෙන් කිරීමට Enter ඔබන්න)" 
                           />
                         </div>
                       </div>
