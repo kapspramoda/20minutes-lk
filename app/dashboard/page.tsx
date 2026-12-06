@@ -92,7 +92,6 @@ export default function DashboardPage() {
       const userPhone = (session?.user as any)?.phone || session?.user?.name || session?.user?.email;
       if (!userPhone) return;
       try {
-        // 🔴 වෙනස: cache: "no-store" එකතු කළා
         const res = await fetch(`/api/student/quizzes/results?phone=${userPhone}`, { cache: "no-store" });
         const data = await res.json();
         if (res.ok) setQuizResults(data.data);
@@ -109,7 +108,6 @@ export default function DashboardPage() {
         return;
       }
       try {
-        // 🔴 වෙනස: cache: "no-store" එකතු කළා
         const res = await fetch(`/api/student/courses?phone=${userPhone}`, { cache: "no-store" });
         const data = await res.json();
         if (res.ok) {
@@ -125,7 +123,6 @@ export default function DashboardPage() {
   useEffect(() => {
     const fetchAvailableCourses = async () => {
       try {
-        // 🔴 වෙනස: cache: "no-store" එකතු කළා
         const res = await fetch("/api/courses", { cache: "no-store" });
         const data = await res.json();
         if (res.ok) setAvailableCourses(data.data.filter((c: any) => c.isVisible === true) || []);
@@ -266,41 +263,66 @@ export default function DashboardPage() {
           </div>
         ) : (
           <>
-            {/* 1. මගේ පාඨමාලා */}
+            {/* 1. මගේ පාඨමාලා + IQ පුහුණු මෙවලම් (සල්ලි ගෙවූ ළමයින්ට පමණි) */}
             {myCourses.length > 0 && (
-              <section className="mb-12 md:mb-16">
-                <h2 className={`mb-6 text-xl md:text-2xl font-bold border-l-4 border-emerald-500 pl-3 ${sectionTitleColor}`}>මගේ පාඨමාලා (My Courses)</h2>
-                
-                <div 
-                  ref={myCourseRef}
-                  onScroll={() => handleScroll(myCourseRef as any, setMyCourseIndex, myCourses.length)}
-                  className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 md:flex-wrap md:justify-start md:gap-8 md:overflow-visible [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']"
-                >
-                  {myCourses.map((course) => {
-                    const fullCourse = availableCourses.find(c => c._id === course.courseId);
-                    return (
-                      <div key={course._id} className={`flex-none w-[75%] sm:w-[45%] md:w-[30%] snap-center overflow-hidden rounded-2xl shadow-sm transition hover:shadow-md border flex flex-col ${cardBg}`}>
-                        {fullCourse?.coverImage ? (
-                          <img src={fullCourse.coverImage} className="w-full h-32 md:h-40 object-cover" alt="Cover" />
-                        ) : (
-                          <div className="bg-emerald-500/10 h-32 md:h-40 flex items-center justify-center">
-                            <svg className="w-10 h-10 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                          </div>
-                        )}
-                        <div className="p-5 flex flex-col flex-grow justify-between">
-                          <h3 className={`mb-4 text-sm md:text-base font-bold line-clamp-2 ${cardTitle}`}>{course.courseTitle}</h3>
-                          <Link 
-                            href={`/course/${course.courseId}`} 
-                            className="w-full text-center rounded-full bg-emerald-500 py-2.5 text-xs md:text-sm font-bold text-white hover:bg-emerald-600 transition shadow-sm mt-auto block"
-                          >
-                            පාඨමාලාවට පිවිසෙන්න
-                          </Link>
-                        </div>
+              <>
+                {/* 🔴 අලුතින් එකතු කළ IQ Tools පිවිසුම් බොත්තම */}
+                <section className="mb-8 md:mb-10">
+                  <Link
+                    href="/dashboard/iq-tools"
+                    className="group flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 p-5 md:p-6 text-white shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                  >
+                    <div className="flex items-center gap-4 text-center sm:text-left">
+                      <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-white/20 text-3xl backdrop-blur-sm group-hover:scale-110 transition-transform">
+                        🧩
                       </div>
-                    );
-                  })}
-                </div>
-              </section>
+                      <div>
+                        <h3 className="text-lg md:text-xl font-extrabold">IQ 3D පුහුණු මෙවලම් (IQ Practice Tools)</h3>
+                        <p className="text-xs md:text-sm text-indigo-100 font-medium mt-1">
+                          දාදු කැට, දිගහැරුම් පෙට්ටි සහ 3D ඝනක ප්‍රායෝගිකව අත්හදා බලා පුහුණු වන්න.
+                        </p>
+                      </div>
+                    </div>
+                    <span className="flex-shrink-0 rounded-full bg-white px-6 py-2.5 text-xs md:text-sm font-extrabold text-indigo-700 shadow-sm group-hover:bg-indigo-50 transition-colors">
+                      පිවිසෙන්න &rarr;
+                    </span>
+                  </Link>
+                </section>
+
+                <section className="mb-12 md:mb-16">
+                  <h2 className={`mb-6 text-xl md:text-2xl font-bold border-l-4 border-emerald-500 pl-3 ${sectionTitleColor}`}>මගේ පාඨමාලා (My Courses)</h2>
+                  
+                  <div 
+                    ref={myCourseRef}
+                    onScroll={() => handleScroll(myCourseRef as any, setMyCourseIndex, myCourses.length)}
+                    className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 md:flex-wrap md:justify-start md:gap-8 md:overflow-visible [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']"
+                  >
+                    {myCourses.map((course) => {
+                      const fullCourse = availableCourses.find(c => c._id === course.courseId);
+                      return (
+                        <div key={course._id} className={`flex-none w-[75%] sm:w-[45%] md:w-[30%] snap-center overflow-hidden rounded-2xl shadow-sm transition hover:shadow-md border flex flex-col ${cardBg}`}>
+                          {fullCourse?.coverImage ? (
+                            <img src={fullCourse.coverImage} className="w-full h-32 md:h-40 object-cover" alt="Cover" />
+                          ) : (
+                            <div className="bg-emerald-500/10 h-32 md:h-40 flex items-center justify-center">
+                              <svg className="w-10 h-10 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            </div>
+                          )}
+                          <div className="p-5 flex flex-col flex-grow justify-between">
+                            <h3 className={`mb-4 text-sm md:text-base font-bold line-clamp-2 ${cardTitle}`}>{course.courseTitle}</h3>
+                            <Link 
+                              href={`/course/${course.courseId}`} 
+                              className="w-full text-center rounded-full bg-emerald-500 py-2.5 text-xs md:text-sm font-bold text-white hover:bg-emerald-600 transition shadow-sm mt-auto block"
+                            >
+                              පාඨමාලාවට පිවිසෙන්න
+                            </Link>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              </>
             )}
 
             {/* 2. අනුමැතිය පවතින */}
