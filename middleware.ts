@@ -10,28 +10,30 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // NextAuth route.ts හි ඇති secret එකටම ගැළපෙන සේ token එක කියවීම
   const token = await getToken({
     req,
     secret: process.env.NEXTAUTH_SECRET || "20minuteslk_super_secret_key_2026",
   });
 
-  // .env හරහා Admin ලෙස ලොග් වූ අයට පමණක් role === "admin" හිමිවේ
-  const isAdmin =
+  // Admin role තිබෙන සහ session කාලය අවසන් නොවූ අලුත් Admin session පමණක් අවසර දීම
+  const isValidAdmin =
     typeof token?.role === "string" &&
-    token.role.toLowerCase() === "admin";
+    token.role.toLowerCase() === "admin" &&
+    typeof token?.adminExpiresAt === "number" &&
+    Date.now() < token.adminExpiresAt;
 
-  if (!isAdmin) {
-    // API ඉල්ලීමක් නම් 401 Unauthorized ලෙස අවහිර කිරීම
+  if (!isValidAdmin) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json(
-        { error: "Unauthorized: Admin access required" },
+        { error: "Unauthorized: Admin session expired or invalid" },
         { status: 401 }
       );
     }
 
-    // සාමාන්‍ය ළමයෙක් ලොග් වී ඇත්නම් Dashboard එකටත්, නැත්නම් Login වෙතත් යොමු කිරීම
-    const redirectPath = token ? "/dashboard" : "/#login";
+    // සාමාන්‍ය ළමයෙක් නම් Dashboard එකටත්, Admin session අවලංගු වී හෝ ලොග් නොවී ඇත්නම් Login වෙතත් යොමු කිරීම
+    const isStudent =
+      token && String(token.role || "").toLowerCase() !== "admin";
+    const redirectPath = isStudent ? "/dashboard" : "/#login";
     return NextResponse.redirect(new URL(redirectPath, req.url));
   }
 

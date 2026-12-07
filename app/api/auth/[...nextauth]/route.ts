@@ -3,6 +3,10 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import connectToDatabase from "@/lib/mongodb";
 import User from "@/models/User";
+import AdminSession from "@/models/AdminSession";
+
+// Admin Session එක ස්වයංක්‍රීයව අවලංගු විය යුතු කාලය (විනාඩි වලින්)
+const ADMIN_SESSION_MINUTES = 120; // පැය 2 (විනාඩි 30ක් ඕන නම් 30 දාන්න)
 
 const handler = NextAuth({
   providers: [
@@ -20,24 +24,40 @@ const handler = NextAuth({
         const inputPhone = credentials.phone.trim();
         const inputPassword = credentials.password;
 
-        // 1. Admin ද යන්න .env හරහා ආරක්ෂිතව පරීක්ෂා කිරීම
+        // 1. Admin Login පරීක්ෂාව (.env හරහා)
         if (
           process.env.ADMIN_PHONE &&
           process.env.ADMIN_PASSWORD &&
           inputPhone === process.env.ADMIN_PHONE.trim() &&
           inputPassword === process.env.ADMIN_PASSWORD
         ) {
-          const adminSessionId = "admin-session-" + Date.now().toString();
+          await connectToDatabase();
+
+          const adminSessionId =
+            "admin-" + Date.now().toString() + "-" + Math.random().toString(36).substring(2);
+          const adminExpiresAt = Date.now() + ADMIN_SESSION_MINUTES * 60 * 1000;
+
+          // පැරණි Admin session සියල්ල අවලංගු වන සේ අලුත් sessionId එක DB එකේ සේව් කිරීම
+          await AdminSession.findOneAndUpdate(
+            { key: "active_admin" },
+            {
+              sessionId: adminSessionId,
+              expiresAt: new Date(adminExpiresAt),
+            },
+            { upsert: true, new: true }
+          );
+
           return {
             id: "admin-id",
             name: "Admin",
             phone: inputPhone,
             role: "admin",
             sessionId: adminSessionId,
+            adminExpiresAt,
           };
         }
 
-        // 2. Admin නොවේ නම්, සාමාන්‍ය සිසුන්ගේ Database පරීක්ෂාව
+        // 2. සාමාන්‍ය සිසුන්ගේ Database පරීක්ෂාව
         await connectToDatabase();
         const user = await User.findOne({ phone: inputPhone });
 
@@ -45,20 +65,15 @@ const handler = NextAuth({
           throw new Error("මෙම අංකයෙන් ගිණුමක් සොයාගත නොහැක. කරුණාකර ලියාපදිංචි වන්න.");
         }
 
-        // මුරපදය නිවැරදි දැයි පරීක්ෂා කිරීම
         const isPasswordValid = await bcrypt.compare(inputPassword, user.password);
 
         if (!isPasswordValid) {
           throw new Error("ඔබ ඇතුළත් කළ මුරපදය වැරදියි.");
         }
 
-        // Login එක සාර්ථක වූ විට අලුත් Session ID එකක් සෑදීම
         const newSessionId = Date.now().toString() + Math.random().toString(36).substring(2);
-
-        // එම අලුත් Session ID එක Database හි User ගේ ගිණුමට සේව් කිරීම
         await User.findByIdAndUpdate(user._id, { activeSessionId: newSessionId });
 
-        // සාමාන්‍ය සිසුවෙකුට කිසිවිටෙක admin role නොලැබෙන සේ "student" ලෙස යැවීම
         return {
           id: user._id.toString(),
           name: user.name,
@@ -76,6 +91,7 @@ const handler = NextAuth({
         token.phone = (user as any).phone;
         token.role = (user as any).role;
         token.sessionId = (user as any).sessionId;
+        token.adminExpiresAt = (user as any).adminExpiresAt;
       }
       return token;
     },
@@ -85,6 +101,7 @@ const handler = NextAuth({
         (session.user as any).phone = token.phone;
         (session.user as any).role = token.role;
         (session.user as any).sessionId = token.sessionId;
+        (session.user as any).adminExpiresAt = token.adminExpiresAt;
       }
       return session;
     }
