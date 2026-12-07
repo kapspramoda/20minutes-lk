@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -166,7 +166,9 @@ export default function HomePage() {
         setError("දුරකථන අංකය හෝ මුරපදය වැරදියි. කරුණාකර නැවත පරීක්ෂා කරන්න.");
         setLoading(false);
       } else {
-        if (phone === "960431251V" || phone.toLowerCase() === "admin") {
+        // 🔴 Hardcoded Admin අංකය වෙනුවට JWT Session එකේ role එකෙන් පරීක්ෂා කිරීම
+        const updatedSession = await getSession();
+        if ((updatedSession?.user as any)?.role === "admin") {
           router.push("/admin");
         } else {
           router.push("/dashboard");

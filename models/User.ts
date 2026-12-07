@@ -5,6 +5,7 @@ export interface IUser extends Document {
   phone: string;
   password?: string;
   role: string;
+  activeSessionId?: string | null;
 }
 
 const UserSchema = new Schema(
@@ -12,7 +13,7 @@ const UserSchema = new Schema(
     name: { type: String, required: true },
     phone: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    role: { type: String, default: "STUDENT" }, // "STUDENT" හෝ "ADMIN"
+    role: { type: String, default: "student" },
     activeSessionId: { type: String, default: null },
   },
   { timestamps: true }
