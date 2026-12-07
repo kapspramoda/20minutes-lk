@@ -17,31 +17,36 @@ const handler = NextAuth({
           throw new Error("කරුණාකර දුරකථන අංකය සහ මුරපදය ලබා දෙන්න.");
         }
 
-        // 🔴 අලුත් කොටස: Admin ද යන්න .env හරහා පරීක්ෂා කිරීම
+        const inputPhone = credentials.phone.trim();
+        const inputPassword = credentials.password;
+
+        // 1. Admin ද යන්න .env හරහා ආරක්ෂිතව පරීක්ෂා කිරීම
         if (
-          credentials.phone === process.env.ADMIN_PHONE && 
-          credentials.password === process.env.ADMIN_PASSWORD
+          process.env.ADMIN_PHONE &&
+          process.env.ADMIN_PASSWORD &&
+          inputPhone === process.env.ADMIN_PHONE.trim() &&
+          inputPassword === process.env.ADMIN_PASSWORD
         ) {
           const adminSessionId = "admin-session-" + Date.now().toString();
           return {
             id: "admin-id",
             name: "Admin",
-            phone: credentials.phone,
+            phone: inputPhone,
             role: "admin",
             sessionId: adminSessionId,
           };
         }
 
-        // Admin නොවේ නම්, සාමාන්‍ය ළමයින්ගේ Database පරීක්ෂාව
+        // 2. Admin නොවේ නම්, සාමාන්‍ය සිසුන්ගේ Database පරීක්ෂාව
         await connectToDatabase();
-        const user = await User.findOne({ phone: credentials.phone });
+        const user = await User.findOne({ phone: inputPhone });
 
         if (!user) {
           throw new Error("මෙම අංකයෙන් ගිණුමක් සොයාගත නොහැක. කරුණාකර ලියාපදිංචි වන්න.");
         }
 
         // මුරපදය නිවැරදි දැයි පරීක්ෂා කිරීම
-        const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
+        const isPasswordValid = await bcrypt.compare(inputPassword, user.password);
 
         if (!isPasswordValid) {
           throw new Error("ඔබ ඇතුළත් කළ මුරපදය වැරදියි.");
@@ -49,17 +54,17 @@ const handler = NextAuth({
 
         // Login එක සාර්ථක වූ විට අලුත් Session ID එකක් සෑදීම
         const newSessionId = Date.now().toString() + Math.random().toString(36).substring(2);
-        
-        // එම අලුත් Session ID එක Database හි User ගේ ගිණුමට සේව් කිරීම (Update කිරීම)
+
+        // එම අලුත් Session ID එක Database හි User ගේ ගිණුමට සේව් කිරීම
         await User.findByIdAndUpdate(user._id, { activeSessionId: newSessionId });
 
-        // සාර්ථක නම් User ගේ විස්තර Session එකට යැවීම
+        // සාමාන්‍ය සිසුවෙකුට කිසිවිටෙක admin role නොලැබෙන සේ "student" ලෙස යැවීම
         return {
           id: user._id.toString(),
           name: user.name,
           phone: user.phone,
-          role: user.role,
-          sessionId: newSessionId, 
+          role: "student",
+          sessionId: newSessionId,
         };
       }
     })
@@ -70,7 +75,7 @@ const handler = NextAuth({
         token.id = user.id;
         token.phone = (user as any).phone;
         token.role = (user as any).role;
-        token.sessionId = (user as any).sessionId; 
+        token.sessionId = (user as any).sessionId;
       }
       return token;
     },
@@ -79,7 +84,7 @@ const handler = NextAuth({
         (session.user as any).id = token.id;
         (session.user as any).phone = token.phone;
         (session.user as any).role = token.role;
-        (session.user as any).sessionId = token.sessionId; 
+        (session.user as any).sessionId = token.sessionId;
       }
       return session;
     }
